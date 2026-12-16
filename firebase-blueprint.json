@@ -1,0 +1,346 @@
+{
+  "entities": {
+    "VehicleListing": {
+      "title": "VehicleListing",
+      "description": "A secondhand vehicle listing published by any seller (private owner or independent dealer) on the intermediary marketplace.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100,
+          "description": "Display title of the vehicle."
+        },
+        "brand": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Vehicle manufacturer brand."
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Vehicle model name."
+        },
+        "year": {
+          "type": "integer",
+          "description": "Manufacturing year (1990-2027)."
+        },
+        "price": {
+          "type": "number",
+          "description": "Asking price in MYR."
+        },
+        "mileage": {
+          "type": "integer",
+          "description": "Odometer reading in kilometers."
+        },
+        "transmission": {
+          "type": "string",
+          "enum": ["Automatik", "Manual", "CVT", "DCT"],
+          "description": "Transmission type."
+        },
+        "fuelType": {
+          "type": "string",
+          "enum": ["Petrol", "Hibrid", "Elektrik", "Diesel"],
+          "description": "Fuel or powertrain type."
+        },
+        "bodyType": {
+          "type": "string",
+          "enum": ["Sedan", "SUV", "Hatchback", "MPV"],
+          "description": "Vehicle body classification."
+        },
+        "color": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Exterior paint color."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Meetup or seller city location."
+        },
+        "engineCapacity": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 30,
+          "description": "Engine displacement or motor specification."
+        },
+        "ownersCount": {
+          "type": "integer",
+          "description": "Number of previous registered owners."
+        },
+        "inspectionScore": {
+          "type": "integer",
+          "description": "Optional seller-declared or Puspakom readiness score (50-100)."
+        },
+        "warrantyMonths": {
+          "type": "integer",
+          "description": "Remaining manufacturer/seller warranty duration in months."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["available", "reserved", "sold"],
+          "description": "Current sale availability status."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the listing is visible in the public catalog."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Path or URL to the vehicle image."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Bounded list (1-8) of key vehicle features."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000,
+          "description": "Detailed vehicle condition and service history notes."
+        },
+        "sellerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the seller who published the listing."
+        },
+        "sellerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Public display name of the seller."
+        },
+        "sellerType": {
+          "type": "string",
+          "enum": ["Pemilik Persendirian", "Pengedar Bebas"],
+          "description": "Type of seller."
+        },
+        "sellerPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 25,
+          "pattern": "^[0-9+\\-\\s()]+$",
+          "description": "Public listing contact/WhatsApp number provided by the seller for direct buyer contact."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "title",
+        "brand",
+        "model",
+        "year",
+        "price",
+        "mileage",
+        "transmission",
+        "fuelType",
+        "bodyType",
+        "color",
+        "location",
+        "engineCapacity",
+        "ownersCount",
+        "inspectionScore",
+        "warrantyMonths",
+        "status",
+        "isPublic",
+        "imageUrl",
+        "highlights",
+        "description",
+        "sellerId",
+        "sellerName",
+        "sellerType",
+        "sellerPhone",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BuyerSellerInquiry": {
+      "title": "BuyerSellerInquiry",
+      "description": "Direct buyer-to-seller inquiry, viewing request, or price negotiation message.",
+      "type": "object",
+      "properties": {
+        "vehicleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the vehicle."
+        },
+        "vehicleTitle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100,
+          "description": "Title of the vehicle."
+        },
+        "vehiclePrice": {
+          "type": "number",
+          "description": "Listed price of the vehicle."
+        },
+        "offerPrice": {
+          "type": "number",
+          "description": "Buyer proposed offer price in MYR."
+        },
+        "buyerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the buyer."
+        },
+        "sellerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the seller receiving the inquiry."
+        },
+        "sellerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Name of the seller."
+        },
+        "buyerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Buyer full name."
+        },
+        "buyerPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 25,
+          "pattern": "^[0-9+\\-\\s()]+$",
+          "description": "Buyer contact/WhatsApp number (shared only with the seller)."
+        },
+        "preferredDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 30,
+          "description": "Preferred meetup or viewing date."
+        },
+        "inquiryType": {
+          "type": "string",
+          "enum": ["viewing", "negotiate", "direct_buy"],
+          "description": "Type of buyer inquiry."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Buyer message to the seller."
+        },
+        "sellerReply": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Seller direct reply to the buyer."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "replied", "accepted", "declined", "cancelled"],
+          "description": "Negotiation/inquiry workflow status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "vehicleId",
+        "vehicleTitle",
+        "vehiclePrice",
+        "offerPrice",
+        "buyerId",
+        "sellerId",
+        "sellerName",
+        "buyerName",
+        "buyerPhone",
+        "preferredDate",
+        "inquiryType",
+        "message",
+        "sellerReply",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedVehicle": {
+      "title": "SavedVehicle",
+      "description": "A user's bookmarked/favorite vehicle entry.",
+      "type": "object",
+      "properties": {
+        "vehicleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the saved vehicle."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of bookmark."
+        }
+      },
+      "required": ["vehicleId", "userId", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized platform moderator document keyed by UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Admin role marker."
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/VehicleListing" },
+      "description": "Public peer-to-peer secondhand vehicle catalog listings with seller contact info."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/BuyerSellerInquiry" },
+      "description": "Direct buyer-to-seller inquiries and price offers accessible strictly to the buyer and seller involved."
+    },
+    "/saved_vehicles/{savedId}": {
+      "schema": { "$ref": "#/entities/SavedVehicle" },
+      "description": "User-scoped saved favorite vehicles."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Read-only admin registry keyed by UID."
+    }
+  }
+}

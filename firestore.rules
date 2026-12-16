@@ -1,0 +1,234 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Primitives & Identity Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'muhdmuas51@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidVehicle(data) {
+      return data.keys().hasAll([
+        'title', 'brand', 'model', 'year', 'price', 'mileage',
+        'transmission', 'fuelType', 'bodyType', 'color', 'location',
+        'engineCapacity', 'ownersCount', 'inspectionScore', 'warrantyMonths',
+        'status', 'isPublic', 'imageUrl', 'highlights', 'description',
+        'sellerId', 'sellerName', 'sellerType', 'sellerPhone',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'brand', 'model', 'year', 'price', 'mileage',
+        'transmission', 'fuelType', 'bodyType', 'color', 'location',
+        'engineCapacity', 'ownersCount', 'inspectionScore', 'warrantyMonths',
+        'status', 'isPublic', 'imageUrl', 'highlights', 'description',
+        'sellerId', 'sellerName', 'sellerType', 'sellerPhone',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 3 && data.title.size() <= 100 &&
+      data.brand is string && data.brand.size() >= 2 && data.brand.size() <= 40 &&
+      data.model is string && data.model.size() >= 1 && data.model.size() <= 50 &&
+      data.year is int && data.year >= 1990 && data.year <= 2027 &&
+      data.price is number && data.price >= 1000 && data.price <= 5000000 &&
+      data.mileage is int && data.mileage >= 0 && data.mileage <= 1000000 &&
+      data.transmission in ['Automatik', 'Manual', 'CVT', 'DCT'] &&
+      data.fuelType in ['Petrol', 'Hibrid', 'Elektrik', 'Diesel'] &&
+      data.bodyType in ['Sedan', 'SUV', 'Hatchback', 'MPV'] &&
+      data.color is string && data.color.size() >= 2 && data.color.size() <= 40 &&
+      data.location is string && data.location.size() >= 2 && data.location.size() <= 60 &&
+      data.engineCapacity is string && data.engineCapacity.size() >= 2 && data.engineCapacity.size() <= 30 &&
+      data.ownersCount is int && data.ownersCount >= 1 && data.ownersCount <= 10 &&
+      data.inspectionScore is int && data.inspectionScore >= 50 && data.inspectionScore <= 100 &&
+      data.warrantyMonths is int && data.warrantyMonths >= 0 && data.warrantyMonths <= 60 &&
+      data.status in ['available', 'reserved', 'sold'] &&
+      data.isPublic is bool && data.isPublic == true &&
+      data.imageUrl is string && data.imageUrl.size() <= 500 &&
+      data.highlights is list && data.highlights.size() >= 1 && data.highlights.size() <= 8 &&
+      data.highlights[0] is string && data.highlights[0].size() >= 1 && data.highlights[0].size() <= 60 &&
+      data.description is string && data.description.size() >= 10 && data.description.size() <= 1000 &&
+      isValidId(data.sellerId) &&
+      data.sellerName is string && data.sellerName.size() >= 2 && data.sellerName.size() <= 80 &&
+      data.sellerType in ['Pemilik Persendirian', 'Pengedar Bebas'] &&
+      data.sellerPhone is string && data.sellerPhone.size() >= 7 && data.sellerPhone.size() <= 25 &&
+      data.sellerPhone.matches('^[0-9+\\-\\s()]+$') &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+        'vehicleId', 'vehicleTitle', 'vehiclePrice', 'offerPrice',
+        'buyerId', 'sellerId', 'sellerName', 'buyerName', 'buyerPhone',
+        'preferredDate', 'inquiryType', 'message', 'sellerReply',
+        'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'vehicleId', 'vehicleTitle', 'vehiclePrice', 'offerPrice',
+        'buyerId', 'sellerId', 'sellerName', 'buyerName', 'buyerPhone',
+        'preferredDate', 'inquiryType', 'message', 'sellerReply',
+        'status', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.vehicleId) &&
+      data.vehicleTitle is string && data.vehicleTitle.size() >= 3 && data.vehicleTitle.size() <= 100 &&
+      data.vehiclePrice is number && data.vehiclePrice >= 1000 && data.vehiclePrice <= 5000000 &&
+      data.offerPrice is number && data.offerPrice >= 1000 && data.offerPrice <= 5000000 &&
+      isValidId(data.buyerId) &&
+      isValidId(data.sellerId) &&
+      data.sellerName is string && data.sellerName.size() >= 2 && data.sellerName.size() <= 80 &&
+      data.buyerName is string && data.buyerName.size() >= 2 && data.buyerName.size() <= 80 &&
+      data.buyerPhone is string && data.buyerPhone.size() >= 7 && data.buyerPhone.size() <= 25 &&
+      data.buyerPhone.matches('^[0-9+\\-\\s()]+$') &&
+      data.preferredDate is string && data.preferredDate.size() >= 8 && data.preferredDate.size() <= 30 &&
+      data.inquiryType in ['viewing', 'negotiate', 'direct_buy'] &&
+      data.message is string && data.message.size() <= 500 &&
+      data.sellerReply is string && data.sellerReply.size() <= 500 &&
+      data.status in ['pending', 'replied', 'accepted', 'declined', 'cancelled'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSavedVehicle(data) {
+      return data.keys().hasAll(['vehicleId', 'userId', 'createdAt']) &&
+      data.keys().hasOnly(['vehicleId', 'userId', 'createdAt']) &&
+      isValidId(data.vehicleId) &&
+      isValidId(data.userId) &&
+      data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /vehicles/{vehicleId} {
+      allow get: if isValidId(vehicleId) && existing().isPublic == true;
+      allow list: if resource.data.isPublic == true;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(vehicleId) &&
+        isValidVehicle(incoming()) &&
+        incoming().sellerId == request.auth.uid &&
+        incoming().status == 'available' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(vehicleId) &&
+        isValidVehicle(incoming()) &&
+        incoming().sellerId == existing().sellerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().sellerId == request.auth.uid &&
+            existing().status != 'sold' &&
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly(['price', 'mileage', 'location', 'description', 'sellerPhone', 'status', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            )
+          )
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(vehicleId) &&
+        (isAdmin() || existing().sellerId == request.auth.uid);
+    }
+
+    match /inquiries/{inquiryId} {
+      allow get: if isSignedIn() &&
+        isValidId(inquiryId) &&
+        (existing().buyerId == request.auth.uid || existing().sellerId == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn() &&
+        (resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().buyerId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().sellerReply == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().buyerId == existing().buyerId &&
+        incoming().sellerId == existing().sellerId &&
+        incoming().vehicleId == existing().vehicleId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['sellerReply', 'status', 'updatedAt'])
+          ) ||
+          (
+            existing().sellerId == request.auth.uid &&
+            !(existing().status in ['cancelled']) &&
+            incoming().status in ['replied', 'accepted', 'declined'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['sellerReply', 'status', 'updatedAt'])
+          ) ||
+          (
+            existing().buyerId == request.auth.uid &&
+            !(existing().status in ['cancelled', 'declined']) &&
+            incoming().status == 'cancelled' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    match /saved_vehicles/{savedId} {
+      allow get: if isSignedIn() &&
+        isValidId(savedId) &&
+        existing().userId == request.auth.uid;
+
+      allow list: if isSignedIn() &&
+        resource.data.userId == request.auth.uid;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(savedId) &&
+        isValidSavedVehicle(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isSignedIn() &&
+        isValidId(savedId) &&
+        existing().userId == request.auth.uid;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, write: if false;
+    }
+  }
+}

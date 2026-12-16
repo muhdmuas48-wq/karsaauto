@@ -1,0 +1,6 @@
+{
+  "name": "Karsa Auto — Jual Beli Kereta Terpakai",
+  "description": "Platform jual beli kereta terpakai yang diperiksa 175 titik dengan kalkulator pinjaman dan tempahan pandu uji.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
